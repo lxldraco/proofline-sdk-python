@@ -55,6 +55,7 @@ from .client import AsyncProoflineClient, ProoflineClient, ReviewFilters
 from .exports import ExportDataset, ExportFormat, ExportPage
 from .knowledge import KnowledgeResult
 from .outcomes import AssessmentGap, CheckGap, ReviewOutcome
+from .symbols import SymbolSpan, finding_symbol_spans
 
 __all__ = [
     "AgentSession",
@@ -112,10 +113,12 @@ __all__ = [
     "StartSession",
     "StopResponse",
     "StoredSecret",
+    "SymbolSpan",
     "UploadedReport",
     "ValidateRepositoryConfiguration",
     "VerificationProvider",
     "VerifyConnectionRequest",
     "__version__",
+    "finding_symbol_spans",
     "models",
 ]
