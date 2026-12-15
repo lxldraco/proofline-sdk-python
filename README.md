@@ -41,6 +41,43 @@ asyncio.run(main())
 
 The [SDK guide](https://proofline.sh/docs/sdks/) and [API reference](https://proofline.sh/docs/api/) cover every operation.
 
+## Locate code symbols in a finding
+
+A review UI that replaces every occurrence of `token` also highlights part of
+`tokenizer`. Use `finding_symbol_spans(finding)` with the result of either
+client's `get_finding` to locate the declared symbols before rendering the text.
+
+Run this example from the checkout with Python 3.11+ and the local package
+installed (`python -m pip install .`). It uses a synthetic language tutor
+finding and needs no API token.
+
+```python
+from proofline import CustomerFinding, finding_symbol_spans
+from tests.fixtures import finding
+
+item = CustomerFinding.from_dict(
+    {
+        **finding(),
+        "claim": "🤖 grader.check drops token after the tokenizer runs.",
+        "impact": "The learner sees an empty answer.",
+        "symbols": ["check", "grader.check", "token"],
+    }
+)
+for span in finding_symbol_spans(item):
+    text = getattr(item, span.field)
+    print(span.field, span.start, span.end, text[span.start : span.end])
+# claim 2 14 grader.check
+# claim 21 26 token
+```
+
+Spans are non-overlapping Python string slices, ordered within claim, impact,
+then remediation. Matching is literal and case-sensitive, without Unicode
+normalization. A shared edge between two identifier characters (Python
+identifier continuations or `$`) blocks a match. At the same start, the longest
+valid declaration wins. Punctuation such as a dot can separate names. This is
+a lexical match, so an ordinary word identical to a declared symbol also matches.
+Apply offsets before escaping text for HTML or converting to UTF-16 indices.
+
 ## Resolve a repository
 
 Use the registered host and full repository path, including any subgroups. The token needs `reviews:read` and access to the repository.
